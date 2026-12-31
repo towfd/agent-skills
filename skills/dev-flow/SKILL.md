@@ -1,7 +1,6 @@
 ---
 name: dev-flow
 description: 新功能開發流程：確認目標、拆分模組，再逐一完成每個模組的簡報、釐清、規格、實作、驗收與回報。
-disable-model-invocation: true
 ---
 
 # 新功能開發流程
