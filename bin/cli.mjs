@@ -92,28 +92,6 @@ async function main() {
     if (opt.link) symlinkSync(join(SRC, name), to, 'dir'); else cpSync(join(SRC, name), to, { recursive: true });
     console.log(`  ${opt.link ? '連結' : '複製'} ${name}`);
   }
-  // 對照表和指南：skill 裡寫的是 ../../docs/...，所以放在 skills 資料夾的隔壁。只動這兩個子資料夾，不碰 docs/ 裡別的東西。
-  for (const sub of ['harness', 'guide']) {
-    const from = join(ROOT, 'docs', sub);
-    const to = join(dest, '..', 'docs', sub);
-    mkdirSync(dirname(to), { recursive: true });
-    rmSync(to, { recursive: true, force: true });
-    if (opt.link) symlinkSync(from, to, 'dir'); else cpSync(from, to, { recursive: true });
-    console.log(`  ${opt.link ? '連結' : '複製'} docs/${sub}`);
-  }
-  // agent 設定：入口和 no-comments 派工時會用，放到 skills 資料夾隔壁的 agents/。
-  const agentsFrom = join(ROOT, 'agents');
-  const agentsTo = join(dest, '..', 'agents');
-  mkdirSync(agentsTo, { recursive: true });
-  for (const f of readdirSync(agentsFrom).filter(f => f.endsWith('.md'))) {
-    const to = join(agentsTo, f);
-    let exists = false;
-    try { lstatSync(to); exists = true; } catch {}
-    if (exists && !opt.force) { console.log(`  跳過 agent ${f}（已經有了，要蓋掉請加 --force）`); continue; }
-    if (exists) rmSync(to, { force: true });
-    if (opt.link) symlinkSync(join(agentsFrom, f), to, 'file'); else cpSync(join(agentsFrom, f), to);
-    console.log(`  ${opt.link ? '連結' : '複製'} agent ${f}`);
-  }
   console.log('好了。新開的對話才看得到新裝的 skill。');
 }
 
