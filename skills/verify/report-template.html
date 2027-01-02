@@ -5,90 +5,260 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>功能名稱｜驗收報告</title>
 <style>
-  :root { --text:#1f2328; --sub:#5b636d; --line:#e3e6ea; --soft:#f6f7f9;
-          --ok:#1a7f4b; --bad:#c0362c; --skip:#8a6100; --ask:#2459b8; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:#fff; color:var(--text); line-height:1.7; font-size:16px;
-         font-family:-apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:56px 24px 96px; }
-  h1 { font-size:30px; line-height:1.3; margin:0 0 4px; }
-  h2 { font-size:20px; margin:56px 0 16px; }
-  h3 { font-size:17px; margin:0; }
-  p { margin:0 0 12px; }
-  .meta { color:var(--sub); font-size:14px; }
-  .summary { display:grid; grid-template-columns:180px 1fr; margin-top:28px; border:1px solid var(--line); border-radius:10px; }
-  .summary > div { padding:20px 24px; }
-  .summary > div + div { border-left:1px solid var(--line); }
-  .label { color:var(--sub); font-size:14px; }
-  .score { font-size:34px; font-weight:600; line-height:1.3; }
-  .item { border-top:1px solid var(--line); padding:28px 0; }
-  .head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:8px; }
-  .status { flex:none; font-size:14px; font-weight:600; }
-  .status::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; margin-right:6px; }
-  .pass { color:var(--ok); } .fail { color:var(--bad); } .skip { color:var(--skip); } .ask { color:var(--ask); }
-  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px; }
-  figure { margin:0; }
-  img { display:block; width:100%; border:1px solid var(--line); border-radius:8px; }
-  figcaption { color:var(--sub); font-size:14px; margin-top:6px; }
-  pre { background:var(--soft); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.6; margin:16px 0 0; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; vertical-align:top; padding:12px 16px 12px 0; border-bottom:1px solid var(--line); }
-  th { color:var(--sub); font-size:14px; font-weight:500; }
-  @media (max-width:600px) { .summary { grid-template-columns:1fr; } .summary > div + div { border-left:0; border-top:1px solid var(--line); } }
+/* 版面已定稿：僅填入內容，不調整樣式 */
+@font-face{font-family:"Pixel Latin";src:url(fonts/pixel-latin.woff2) format("woff2")}
+@font-face{font-family:"Pixel CJK";src:url(fonts/pixel-cjk.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#1e1e1e;--pink:#f793ab;--sky:#8fd6fb;--pale:#d9f1fd;--green:#03a95b;--yellow:#ffd34e;
+  --px:"Pixel Latin","Pixel CJK","PingFang TC","Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);
+  /* 天藍色漸層加點點，每 1800px 深淺來回一次，長頁面也看得到漸層 */
+  background:radial-gradient(circle,rgba(20,60,95,.36) 1px,transparent 1.35px) 0 0/10px 10px,linear-gradient(180deg,#52b6ef,#c9ecfd 50%,#52b6ef) 0 0/100% 1800px;font:17px/1.7 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:clamp(20px,3vw,44px)}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}ul{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+/* 大標題：細字、左邊一條細線 */
+.title{border-left:2px solid var(--ink);padding:4px 0 4px 20px;margin:clamp(48px,6vw,88px) 0 28px}
+header.title{margin-top:0}
+h1,.title h2{font-weight:300;font-size:clamp(32px,4.6vw,64px);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.title h2{font-size:clamp(30px,3.6vw,50px)}
+.title p{margin-top:14px;width:fit-content;background:#fff;padding:2px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s12{grid-column:span 12}
+
+/* 視窗：黑色標題列、雙框線 */
+.win{display:flex;flex-direction:column;background:var(--ink);border:2px solid var(--ink);color:var(--ink)}
+.bar{font:24px/1.25 var(--px);color:var(--sky);padding:5px 10px 7px;display:flex;justify-content:space-between;gap:16px;font-weight:400}
+.in{flex:1;background:var(--bg,var(--pale));padding:18px 20px 22px;border:1px solid var(--ink);outline:2px solid var(--bg,var(--pale));outline-offset:0;box-shadow:inset 0 0 0 0 var(--ink);margin:2px}
+.paper{--bg:#fff}.pink{--bg:var(--pink)}.pink .bar{color:var(--pink)}.yellow{--bg:var(--yellow)}.yellow .bar{color:var(--yellow)}
+.num{display:inline-block;background:var(--ink);color:var(--sky);font:60px/1 var(--px);padding:4px 12px 8px;margin-bottom:12px}
+.big{background:var(--green);color:var(--ink);font:clamp(72px,9vw,120px)/1 var(--px);padding:8px 16px 16px;margin-bottom:14px}
+.big.fail{background:#ff5a3c}.big.skip{background:#a8a5a2}
+.goal{font-size:clamp(24px,2.7vw,36px);line-height:1.45;font-weight:500;text-wrap:balance}
+.win h3{font-size:20px;line-height:1.5}
+
+/* 狀態 */
+.tag{font:24px/1 var(--px);padding:4px 9px 6px;white-space:nowrap;color:var(--ink);background:var(--green);height:max-content}
+.tag.ask{background:var(--yellow)}.tag.fail{background:#ff5a3c}.tag.skip{background:#a8a5a2}
+
+/* 驗收項目清單 */
+.list li{border-top:1px solid var(--ink)}.list li:first-child{border-top:0}
+.list a{display:grid;grid-template-columns:44px minmax(0,1fr) 130px 104px;gap:16px;align-items:center;padding:13px 0;text-decoration:none}
+.list a:hover b{text-decoration:underline;text-underline-offset:4px}
+.list i{font:36px/1 var(--px);font-style:normal}.list b{font-size:19px;font-weight:600;line-height:1.5}
+.list .tag{justify-self:end}
+
+/* 調整與自行決定 */
+.note li{padding:14px 0;border-top:1px solid var(--ink)}.note li:first-child{padding-top:0;border-top:0}
+.note li:last-child{padding-bottom:0}
+.note b{display:block;font-size:19px;line-height:1.5}
+.swap{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;margin-bottom:8px}
+.swap dt{opacity:.72}.swap dd:last-child{font-weight:600}
+
+/* 逐項說明 */
+.item dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 16px;margin-top:14px}
+.item dt{font-weight:600}
+.item .go{display:inline-block;margin-top:16px;font-weight:600;text-underline-offset:4px}
+.item .bar{align-items:center}
+.item:last-child:nth-child(odd){grid-column:span 12}
+
+/* 畫面與輸出 */
+figure.win{margin-bottom:36px}figure.win:last-child{margin-bottom:0}
+figcaption{border-top:2px solid var(--ink);background:#fff;padding:14px 20px 16px;font-size:18px;line-height:1.6;display:flex;justify-content:space-between;gap:20px;align-items:baseline;flex-wrap:wrap}
+.zoom{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in}
+.zoom img{display:block;width:100%;height:auto}
+.hint{font-size:15px;opacity:.75}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:26px 28px 30px;overflow-x:auto;background:#141414;color:#eceae8;font:18px/1.8 ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace}
+pre .ok{color:#3fd58d}pre .no{color:#ff8a73}pre .dim{color:#a5a19e}
+
+/* API 規範 */
+.spec h3{margin:26px 0 6px}.spec code{font:16px/1.6 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;line-height:1.6}th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-top:1px solid var(--ink)}thead th{border-top:0;white-space:nowrap}td:first-child{white-space:nowrap}@media(min-width:901px){th:first-child{width:220px}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.pair figure.win{margin:0}.pair pre{flex:1}.pair .zoom{flex:1}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+
+/* 總結 */
+.end p+p{margin-top:12px}.end .goal{margin-bottom:12px}
+
+/* 放大檢視 */
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#111;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+.tools{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);flex-wrap:wrap}
+.tools span{flex:1;min-width:160px;line-height:1.4}
+.tools button{font:24px/1 var(--px);min-height:44px;padding:4px 14px 7px;border:0;background:var(--sky);color:var(--ink);cursor:pointer}
+.stage{flex:1;overflow:auto;display:flex}
+.stage img{flex:none;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}
+.stage.full img{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+
+@media(max-width:900px){.s4,.s5,.s6,.s7{grid-column:span 12}}
+@media(max-width:600px){body{font-size:16px}.list a{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px}.list a span:nth-of-type(1){grid-column:2;grid-row:2}.in{padding:14px}.item dl{grid-template-columns:1fr;gap:2px}.item dd{margin-bottom:8px}pre{font-size:15px;padding:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.zoom{cursor:auto}.hint{display:none}.win{break-inside:avoid}}
 </style>
 </head>
 <body>
 <main>
-  <h1>功能名稱</h1>
-  <p class="meta">驗收報告｜YYYY-MM-DD</p>
 
-  <section class="summary">
-    <div>
-      <div class="label">通過項目</div>
-      <div class="score">0／0</div>
-    </div>
-    <div>
-      <div class="label">目標</div>
-      <p>以一句話說明此功能要達成的結果。</p>
-      <div class="label">待您確認</div>
-      <p style="margin:0">列出需要確認或決定的事項；沒有則填「無」。</p>
-    </div>
-  </section>
+<!-- 一、摘要 -->
+<header class="title">
+  <h1>功能名稱與結果，<br>N 項驗收通過，N 項待確認</h1>
+  <p>驗收報告｜YYYY-MM-DD</p>
+</header>
 
-  <h2>驗收明細</h2>
+<section>
+  <div class="grid">
+    <div class="win paper s7"><div class="bar">本次目標</div><div class="in">
+      <p class="goal">以一句話說明使用者可獲得的結果。</p>
+      <p style="margin-top:14px">說明本次包含與不包含的範圍。</p>
+    </div></div>
+    <!-- 有項目未通過時使用 class="big fail"；無未通過但有未驗證時使用 class="big skip" -->
+    <div class="win paper s5"><div class="bar">驗收結果</div><div class="in">
+      <div class="big">0/0</div>
+      <p>N 項驗收標準中，N 項已通過，N 項需由您確認。</p>
+    </div></div>
 
-  <!-- 操作驗證：依操作順序附上實際截圖，步驟較多時自行增加 figure；單一操作僅需操作前後兩張。狀態樣式：pass 通過、fail 未通過、skip 未驗證、ask 待確認 -->
-  <article class="item">
-    <div class="head"><h3>驗收標準原文</h3><span class="status pass">通過</span></div>
-    <p>以一到兩句話說明驗證方式與結果。</p>
-    <div class="shots">
-      <figure><img src="images/01-start.png" alt="起始畫面"><figcaption>1. 起始畫面：說明畫面重點</figcaption></figure>
-      <figure><img src="images/02-step.png" alt="關鍵步驟的畫面"><figcaption>2. 操作內容：說明畫面結果</figcaption></figure>
-      <figure><img src="images/03-result.png" alt="最終成果的畫面"><figcaption>3. 最終成果：說明畫面結果</figcaption></figure>
-    </div>
-  </article>
+    <!-- 驗收方式：僅保留本次使用的方式，並填入項數。兩種使用 s6，一種使用 s12 -->
+    <div class="win s4"><div class="bar">自動測試</div><div class="in"><div class="num">0 項</div><p>由檢查程式比對結果是否正確，適用於有明確標準的項目。</p></div></div>
+    <div class="win s4"><div class="bar">操作驗證</div><div class="in"><div class="num">0 項</div><p>依使用者的操作步驟實際執行，並以截圖保存結果。</p></div></div>
+    <div class="win s4"><div class="bar">使用者確認</div><div class="in"><div class="num">0 項</div><p>涉及使用感受，由您實際使用後判定。</p></div></div>
 
-  <!-- 自動測試：附由失敗轉為通過的實際紀錄 -->
-  <article class="item">
-    <div class="head"><h3>驗收標準原文</h3><span class="status pass">通過</span></div>
-    <p>以一句話說明測試內容及其意義。</p>
-    <pre>實作前：貼上失敗紀錄
-實作後：貼上通過紀錄</pre>
-  </article>
+    <!-- 狀態標籤：tag 通過、tag fail 未通過、tag skip 未驗證、tag ask 待確認 -->
+    <div class="win paper s12"><div class="bar">驗收項目</div><div class="in">
+      <ul class="list">
+        <li><a href="#i1"><i>1</i><b>驗收標準原文</b><span>自動測試</span><span class="tag">通過</span></a></li>
+        <li><a href="#i2"><i>2</i><b>驗收標準原文</b><span>操作驗證</span><span class="tag">通過</span></a></li>
+        <li><a href="#i3"><i>3</i><b>驗收標準原文</b><span>使用者確認</span><span class="tag ask">待確認</span></a></li>
+      </ul>
+    </div></div>
 
-  <article class="item">
-    <div class="head"><h3>驗收標準原文</h3><span class="status ask">待確認</span></div>
-    <p>說明需要確認的內容，並附上建議、理由與風險。</p>
-  </article>
+    <!-- 沒有差異或自行決定的事項時，保留視窗並填入「無」 -->
+    <div class="win pink s6"><div class="bar">與原定規劃的差異</div><div class="in">
+      <ul class="note"><li>
+        <dl class="swap"><dt>原規劃</dt><dd>討論時確認的做法</dd><dt>調整後</dt><dd>實際採用的做法</dd></dl>
+        <p>原因：說明調整的理由。</p>
+      </li></ul>
+    </div></div>
+    <div class="win pink s6"><div class="bar">AI 自行決定的事項</div><div class="in">
+      <ul class="note">
+        <li><b>決定內容</b><p>原因：說明採用的理由。</p></li>
+      </ul>
+    </div></div>
+  </div>
+</section>
 
-  <h2>既有功能檢查</h2>
-  <p>說明檢查範圍與結果。</p>
+<!-- 錯誤修正專用：說明問題與原因。開發新功能時整區移除 -->
+<div class="title"><h2>問題與原因</h2></div>
+<section class="grid">
+  <div class="win paper s12"><div class="bar">問題與影響</div><div class="in"><h3>以一句話說明發生的情況</h3><p>說明影響的使用者、功能與資料。</p></div></div>
+  <div class="win paper s12"><div class="bar">根本原因</div><div class="in spec">
+    <p class="goal">以一句話說明錯誤發生的原因。</p>
+    <h3>原因排查</h3>
+    <div class="scroll"><table><thead><tr><th>可能原因</th><th>驗證方式</th><th>執行結果</th><th>結論</th></tr></thead><tbody>
+      <tr><td>可能原因</td><td>驗證方式</td><td>執行結果</td><td>排除或確認</td></tr>
+    </tbody></table></div>
+  </div></div>
+  <div class="win paper s12"><div class="bar">修正方式</div><div class="in"><h3>以一句話說明修改的內容</h3><p>說明此修改為何能消除原因。</p></div></div>
+</section>
 
-  <h2>AI 自行決定的事項</h2>
-  <table>
-    <thead><tr><th style="width:45%">決定</th><th>原因</th></tr></thead>
-    <tbody><tr><td>決定內容</td><td>採用原因</td></tr></tbody>
-  </table>
+<!-- 錯誤修正專用：以相同步驟並列修正前後的結果。截圖文字不易閱讀時，移除 class="pair" 改為上下排列 -->
+<div class="title"><h2>修正前後比較</h2><p>兩次執行的操作步驟、資料與環境均相同。</p></div>
+<section class="pair">
+  <figure class="win"><div class="bar">修正前</div><button class="zoom" type="button"><img src="images/before.png" alt="說明畫面內容"></button><figcaption>說明修正前的結果。<span class="hint">點選可放大</span></figcaption></figure>
+  <figure class="win"><div class="bar">修正後</div><button class="zoom" type="button"><img src="images/after.png" alt="說明畫面內容"></button><figcaption>說明修正後的結果。<span class="hint">點選可放大</span></figcaption></figure>
+</section>
+
+<!-- 二、各項驗收說明：每項驗收標準一個視窗 -->
+<div class="title"><h2>各項驗收說明</h2></div>
+<section class="grid">
+  <article class="win paper s6 item" id="i1"><div class="bar">項目 1<span class="tag">通過</span></div><div class="in">
+    <h3>驗收標準原文</h3>
+    <dl><dt>驗證方式</dt><dd>說明如何驗證。</dd><dt>結果</dt><dd>說明實際結果。</dd><dt>效益</dt><dd>說明對使用者的意義。</dd></dl>
+    <a class="go" href="#p1">查看檢查紀錄</a>
+  </div></article>
+  <article class="win paper s6 item" id="i2"><div class="bar">項目 2<span class="tag">通過</span></div><div class="in">
+    <h3>驗收標準原文</h3>
+    <dl><dt>驗證方式</dt><dd>說明如何驗證。</dd><dt>結果</dt><dd>說明實際結果。</dd><dt>效益</dt><dd>說明對使用者的意義。</dd></dl>
+    <a class="go" href="#p2">查看截圖</a>
+  </div></article>
+  <article class="win paper s6 item" id="i3"><div class="bar">項目 3<span class="tag ask">待確認</span></div><div class="in">
+    <h3>驗收標準原文</h3>
+    <dl><dt>確認方式</dt><dd>說明使用者如何確認。</dd><dt>建議</dt><dd>說明建議的做法。</dd><dt>理由</dt><dd>說明建議的理由。</dd><dt>風險</dt><dd>說明可能的影響。</dd></dl>
+  </div></article>
+</section>
+
+<!-- 三、API：任務新增或修改 API 時使用，每個 API 一組；沒有 API 時整區移除 -->
+<div class="title"><h2>API 規範與實際回應</h2><p>API 是系統之間交換資料的介面。</p></div>
+<section>
+  <div class="win paper spec"><div class="bar">API 規範：名稱</div><div class="in">
+    <p class="goal">以一句話說明此 API 的用途。</p>
+    <dl class="swap" style="margin:14px 0 0;grid-template-columns:76px minmax(0,1fr)"><dt>呼叫方式</dt><dd><code>POST /api/example</code></dd><dt>處理流程</dt><dd style="font-weight:400">說明送出資料後的處理過程。</dd></dl>
+    <h3>需要提供的資料</h3>
+    <div class="scroll"><table><thead><tr><th>欄位</th><th>格式</th><th>必填</th><th>說明</th></tr></thead><tbody><tr><td><code>field</code></td><td>文字</td><td>是</td><td>欄位用途</td></tr></tbody></table></div>
+    <h3>立即回覆的資料</h3>
+    <div class="scroll"><table><thead><tr><th>欄位</th><th>格式</th><th>說明</th></tr></thead><tbody><tr><td><code>id</code></td><td>文字</td><td>欄位用途</td></tr></tbody></table></div>
+    <!-- 沒有主動通知時，移除此表與下方的 Callback 視窗 -->
+    <h3>完成通知（Callback）的資料</h3>
+    <div class="scroll"><table><thead><tr><th>欄位</th><th>格式</th><th>說明</th></tr></thead><tbody><tr><td><code>status</code></td><td>文字</td><td>欄位用途</td></tr></tbody></table></div>
+    <h3>狀態碼</h3>
+    <div class="scroll"><table><thead><tr><th>狀態碼</th><th>意義</th><th>處理方式</th></tr></thead><tbody><tr><td>200</td><td>代表的結果</td><td>呼叫端應採取的處理</td></tr></tbody></table></div>
+  </div></div>
+  <div class="pair">
+    <figure class="win"><div class="bar">呼叫成功：立即回覆</div><pre tabindex="0"><span class="dim">$ 實際執行的指令</span>
+
+實際收到的回應</pre><figcaption>說明回應代表的結果。</figcaption></figure>
+    <figure class="win"><div class="bar">Callback：完成通知</div><pre tabindex="0">實際收到的通知內容</pre><figcaption>說明通知代表的結果。</figcaption></figure>
+  </div>
+  <div class="pair" style="grid-template-columns:minmax(0,1fr)">
+    <figure class="win"><div class="bar">呼叫失敗：原因</div><pre tabindex="0"><span class="dim">$ 實際執行的指令</span>
+
+實際收到的回應</pre><figcaption>說明失敗時的處理結果。</figcaption></figure>
+  </div>
+</section>
+
+<!-- 四、實際執行結果：依驗收項目與操作順序排列，步驟較多時自行增加 figure -->
+<div class="title"><h2>實際執行結果</h2><p>以下為驗收時保存的紀錄與截圖。點選截圖可放大檢視。</p></div>
+<section>
+  <!-- 指令輸出：貼上實際執行的指令與輸出。可使用 class="ok"、class="no" 標示通過與未通過 -->
+  <figure class="win" id="p1"><div class="bar">項目 1：自動檢查紀錄</div><pre tabindex="0"><span class="dim">$ 實際執行的指令</span>
+
+實作前的實際輸出
+
+<span class="dim">$ 實際執行的指令</span>
+
+實作後的實際輸出</pre><figcaption>說明結果，並解釋紀錄的閱讀方式。</figcaption></figure>
+  <figure class="win" id="p2"><div class="bar">項目 2：操作前</div><button class="zoom" type="button"><img src="images/01-start.png" alt="說明畫面內容"></button><figcaption>說明操作內容與畫面結果。<span class="hint">點選可放大</span></figcaption></figure>
+  <figure class="win"><div class="bar">項目 2：操作後</div><button class="zoom" type="button"><img src="images/02-result.png" alt="說明畫面內容"></button><figcaption>說明操作內容與畫面結果。<span class="hint">點選可放大</span></figcaption></figure>
+</section>
+
+<!-- 五、總結 -->
+<div class="title"><h2>總結</h2></div>
+<section>
+  <div class="grid end">
+    <div class="win paper s7"><div class="bar">結論</div><div class="in"><p class="goal">以一句話說明本次結果。</p><p>說明既有功能的檢查範圍與結果。</p><p>說明未驗證的項目、剩餘風險與其他發現；沒有則移除。</p></div></div>
+    <!-- 沒有需要確認的事項時，移除此視窗，並將結論改為 s12 -->
+    <div class="win yellow s5"><div class="bar">待您確認</div><div class="in"><p class="goal">需要確認的問題</p><p>說明確認方式，以及需要使用者提供的資訊。</p></div></div>
+  </div>
+</section>
 </main>
+
+<dialog id="view" aria-label="放大檢視"><div class="tools"><span id="cap"></span><button type="button" id="prev">上一張</button><button type="button" id="next">下一張</button><button type="button" id="size">放大</button><button type="button" id="close">關閉</button></div><div class="stage" id="stage"><img id="pic" alt=""></div></dialog>
+<script>
+{
+  const $=id=>document.getElementById(id), view=$('view'), stage=$('stage'), pic=$('pic');
+  const shots=[...document.querySelectorAll('.zoom')]; let n=0;
+  const fit=()=>{stage.classList.remove('full');$('size').textContent='放大'};
+  const show=i=>{n=(i+shots.length)%shots.length;const im=shots[n].querySelector('img');pic.src=im.src;pic.alt=im.alt;$('cap').textContent=shots[n].closest('figure').querySelector('.bar').textContent;fit()};
+  // 放大後，保持點選的位置在畫面中央
+  const toggle=(x=.5,y=.5)=>{if(stage.classList.contains('full'))return fit();stage.classList.add('full');$('size').textContent='縮小';stage.scrollTo(pic.offsetWidth*x-stage.clientWidth/2,pic.offsetHeight*y-stage.clientHeight/2)};
+  shots.forEach((b,i)=>b.onclick=()=>{show(i);view.showModal()});
+  pic.onclick=e=>{const r=pic.getBoundingClientRect();toggle((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+  $('size').onclick=()=>toggle(); $('prev').onclick=()=>show(n-1); $('next').onclick=()=>show(n+1); $('close').onclick=()=>view.close();
+  view.onkeydown=e=>{if(stage.classList.contains('full'))return;if(e.key==='ArrowLeft')show(n-1);if(e.key==='ArrowRight')show(n+1)};
+}
+</script>
 </body>
 </html>
