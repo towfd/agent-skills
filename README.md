@@ -1,18 +1,19 @@
 # agent-skills
 
-本倉庫收錄一套新功能開發流程的 agent skill，並附上一支安裝程式。在專案資料夾中執行一道指令，即可將 skill 安裝至該專案的 `.claude/skills/`。
+本倉庫收錄一套新功能開發與錯誤修正流程的 agent skill，並附上一支安裝程式。在專案資料夾中執行一道指令，即可將 skill 安裝至該專案的 `.claude/skills/`。
 
 ## 收錄的 skill
 
 | skill | 用途 | 啟動方式 |
 |---|---|---|
 | `dev-flow` | 開發流程的入口：確認目標、拆分模組，再逐一完成每個模組的簡報、釐清、規格、實作、驗收與回報 | 需要時自動載入，或輸入 `/dev-flow` |
+| `bug-flow` | 錯誤修正的入口：釐清問題與影響、實際重現、以執行證據縮小至單一原因，再修正、重新驗證並提交報告 | 需要時自動載入，或輸入 `/bug-flow` |
 | `design-flow` | 設計一個畫面或功能：釐清使用場景、尋找參考、確認需求清單、製作可操作的設計稿，直到定稿 | 輸入 `/design-flow` |
 | `brainstorm-flow` | 目標或問題尚不明確時，釐清問題、比較做法，收斂為一個方向 | 需要時自動載入，或輸入 `/brainstorm-flow` |
 | `codebase` | 將目標拆分為模組，規範職責、介面與依賴方向，並以自動檢查確保落實 | 需要時自動載入，或輸入 `/codebase` |
 | `verify` | 制定驗收標準、執行驗證，並提交附有證據的驗收報告 | 需要時自動載入，或輸入 `/verify` |
 
-`dev-flow` 會使用 `brainstorm-flow`、`codebase` 與 `verify`，並以 `design-flow` 產出的 `design.md` 作為畫面的設計依據，因此建議全部安裝。其餘四個 skill 皆可單獨使用。
+`dev-flow` 會使用 `brainstorm-flow`、`codebase` 與 `verify`，並以 `design-flow` 產出的 `design.md` 作為畫面的設計依據，`bug-flow` 會使用 `verify`，因此建議全部安裝。其餘四個 skill 皆可單獨使用。
 
 開發過程產生的文件統一存放於專案的 `.scratch/`，不會放在專案根目錄。
 
